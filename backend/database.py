@@ -110,7 +110,7 @@ def init_db():
                 journey_date TEXT,
                 train_number TEXT,
                 reservation_opening_date TEXT,
-                reminder_time TEXT DEFAULT '07:45 AM',
+                reminder_time TEXT DEFAULT '08:00 AM',
                 status TEXT DEFAULT 'ACTIVE'
             )
             """

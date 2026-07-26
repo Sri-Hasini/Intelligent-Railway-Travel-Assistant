@@ -475,7 +475,7 @@ export default function ReminderModule() {
                     <div>
                       <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>⏰ Reminder On</div>
                       <div style={{ fontSize: 15, fontWeight: 700, color: '#67e8f9' }}>{fmt(r.reminder_date)}</div>
-                      <div style={{ fontSize: 11, color: '#64748b' }}>at 07:45 AM</div>
+                      <div style={{ fontSize: 11, color: '#64748b' }}>at 08:00 AM</div>
                     </div>
                   </div>
 

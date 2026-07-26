@@ -13,7 +13,7 @@ class ReminderCreate(BaseModel):
     destination_station: str
     journey_date: str
     train_number: Optional[str] = None
-    reminder_time: Optional[str] = "07:45 AM"
+    reminder_time: Optional[str] = "08:00 AM"
 
 class ReminderResponse(BaseModel):
     id: str
@@ -58,7 +58,7 @@ def calculate_arp_endpoint(payload: ARPRequest):
 
         # Reminder date = 1 day BEFORE booking opens so user can prepare
         reminder_date = booking_open_date - timedelta(days=1)
-        reminder_formatted = f"{reminder_date.strftime('%d %B %Y')} at 07:45 AM IST"
+        reminder_formatted = f"{reminder_date.strftime('%d %B %Y')} at 08:00 AM IST"
         days_until_reminder = (reminder_date - today).days
 
         # Tatkal dates
