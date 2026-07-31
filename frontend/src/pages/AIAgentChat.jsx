@@ -41,7 +41,7 @@ export default function AIAgentChat({ user }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 64px)', background: '#070d1f' }}>
       {/* Header */}
-      <div style={{ padding: '20px 28px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', background: 'rgba(13,22,53,0.5)' }}>
+      <div className="chat-header" style={{ padding: '20px 28px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', background: 'rgba(13,22,53,0.5)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 44, height: 44, borderRadius: 14, background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, boxShadow: '0 0 20px rgba(79,70,229,0.4)' }}>🤖</div>
           <div>
@@ -54,13 +54,13 @@ export default function AIAgentChat({ user }) {
       </div>
 
       {/* Messages */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="chat-messages" style={{ flex: 1, overflowY: 'auto', padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {messages.map((m, i) => (
           <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', gap: 10 }}>
             {m.role === 'bot' && (
               <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>🤖</div>
             )}
-            <div style={{ maxWidth: '72%' }}>
+            <div className="chat-bubble" style={{ maxWidth: '72%' }}>
               <div style={{
                 padding: '13px 18px', borderRadius: m.role === 'user' ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
                 background: m.role === 'user' ? 'linear-gradient(135deg, #4f46e5, #7c3aed)' : 'rgba(13,22,53,0.9)',
@@ -95,7 +95,7 @@ export default function AIAgentChat({ user }) {
 
       {/* Suggestions */}
       {messages.length <= 1 && (
-        <div style={{ padding: '0 28px 12px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="chat-suggestions" style={{ padding: '0 28px 12px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {SUGGESTIONS.map(s => (
             <button key={s} onClick={() => send(s)}
               style={{ padding: '7px 14px', borderRadius: 20, background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: '#a5b4fc', fontSize: 13, cursor: 'pointer', transition: 'all 0.2s' }}
@@ -107,7 +107,7 @@ export default function AIAgentChat({ user }) {
       )}
 
       {/* Input */}
-      <div style={{ padding: '16px 28px', borderTop: '1px solid rgba(255,255,255,0.06)', background: 'rgba(7,13,31,0.8)' }}>
+      <div className="chat-input-bar" style={{ padding: '16px 28px', borderTop: '1px solid rgba(255,255,255,0.06)', background: 'rgba(7,13,31,0.8)' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <input
             value={input}

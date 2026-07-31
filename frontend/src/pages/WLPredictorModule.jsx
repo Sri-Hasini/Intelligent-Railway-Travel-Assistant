@@ -30,7 +30,7 @@ export default function WLPredictorModule() {
   const pct = result ? Math.round(result.confirmation_probability) : 0;
 
   return (
-    <div style={{ padding: 32, maxWidth: 620, margin: '0 auto' }}>
+    <div className="page-container" style={{ padding: 32, maxWidth: 620, margin: '0 auto' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={{ fontSize: 24, fontWeight: 800, color: '#f1f5f9', marginBottom: 8 }}>📊 WL Confirmation Predictor</h2>
         <p style={{ color: '#64748b', fontSize: 14 }}>Predict your waiting list ticket's chances of confirmation.</p>
@@ -38,7 +38,7 @@ export default function WLPredictorModule() {
 
       <div className="glass-card" style={{ padding: 28 }}>
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
             <div>
               <label className="field-label">Train Number</label>
               <input className="input-field" name="train_number" placeholder="e.g. 12302" value={form.train_number} onChange={handle} required />
@@ -48,7 +48,7 @@ export default function WLPredictorModule() {
               <input className="input-field" name="travel_date" type="date" value={form.travel_date} onChange={handle} required />
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 22 }}>
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 22 }}>
             <div>
               <label className="field-label">WL Position</label>
               <input className="input-field" name="wl_position" type="number" placeholder="e.g. 15" min="1" value={form.wl_position} onChange={handle} required />

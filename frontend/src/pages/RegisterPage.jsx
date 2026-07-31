@@ -30,20 +30,20 @@ export default function RegisterPage({ onLogin, onGoLogin }) {
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/railway_hero.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', filter: 'brightness(0.25)', zIndex: 0 }} />
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, rgba(7,13,31,0.92) 0%, rgba(124,58,237,0.18) 100%)', zIndex: 1 }} />
 
-      <div className="animate-fade-up" style={{
+      <div className="auth-card animate-fade-up" style={{
         position: 'relative', zIndex: 2, width: '100%', maxWidth: 460, margin: '0 20px',
         padding: '40px 40px', background: 'rgba(13,22,53,0.88)',
         border: '1px solid rgba(99,102,241,0.25)', borderRadius: 24,
         backdropFilter: 'blur(40px)', boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(79,70,229,0.15)',
       }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{
+          <div className="auth-logo-icon" style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 60, height: 60, borderRadius: 16,
             background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', fontSize: 26, marginBottom: 14,
             boxShadow: '0 0 30px rgba(79,70,229,0.5)',
           }}>🚄</div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, background: 'linear-gradient(135deg, #a5b4fc, #f59e0b)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <h1 className="auth-title" style={{ fontSize: 24, fontWeight: 800, background: 'linear-gradient(135deg, #a5b4fc, #f59e0b)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
             RailMate AI
           </h1>
           <p style={{ color: '#64748b', fontSize: 13, marginTop: 4 }}>Intelligent Railway Travel Assistant</p>

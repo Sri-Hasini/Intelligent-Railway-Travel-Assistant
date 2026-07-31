@@ -49,7 +49,7 @@ export default function LoginPage({ onLogin, onGoRegister }) {
       }} />
 
       {/* Card */}
-      <div className="animate-fade-up" style={{
+      <div className="auth-card animate-fade-up" style={{
         position: 'relative', zIndex: 2,
         width: '100%', maxWidth: 440,
         margin: '0 20px',
@@ -62,14 +62,14 @@ export default function LoginPage({ onLogin, onGoRegister }) {
       }}>
         {/* Logo / Brand */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{
+          <div className="auth-logo-icon" style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 64, height: 64, borderRadius: 18,
             background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
             fontSize: 28, marginBottom: 16,
             boxShadow: '0 0 30px rgba(79,70,229,0.5)',
           }}>🚄</div>
-          <h1 style={{
+          <h1 className="auth-title" style={{
             fontSize: 26, fontWeight: 800, letterSpacing: '-0.5px',
             background: 'linear-gradient(135deg, #a5b4fc, #f59e0b)',
             WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',

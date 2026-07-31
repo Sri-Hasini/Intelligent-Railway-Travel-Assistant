@@ -10,17 +10,19 @@ import ReminderModule from './pages/ReminderModule';
 import WLPredictorModule from './pages/WLPredictorModule';
 import DelayPredictorModule from './pages/DelayPredictorModule';
 import CancellationModule from './pages/CancellationModule';
+import ToastContainer from './components/ToastNotification';
 
 export default function App() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    // Restore user session from localStorage on mount
+    try {
+      const saved = localStorage.getItem('railmate_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch { return null; }
+  });
   const [authPage, setAuthPage] = useState('login'); // 'login' | 'register'
   const [activeTab, setActiveTab] = useState('dashboard');
-
-  useEffect(() => {
-    // Clear any stale local storage from previous SQLite sessions to force redirect to login
-    localStorage.removeItem('railmate_user');
-    localStorage.removeItem('railmate_token');
-  }, []);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -34,6 +36,11 @@ export default function App() {
     setAuthPage('login');
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSidebarOpen(false); // Close sidebar on mobile when navigating
+  };
+
   // Auth screens
   if (!user) {
     if (authPage === 'register') {
@@ -44,21 +51,27 @@ export default function App() {
 
   const renderPage = () => {
     switch (activeTab) {
-      case 'dashboard':     return <Dashboard setActiveTab={setActiveTab} user={user} />;
+      case 'dashboard':     return <Dashboard setActiveTab={handleTabChange} user={user} />;
       case 'ai-agent':      return <AIAgentChat user={user} />;
       case 'reminder':      return <ReminderModule />;
       case 'wl-predict':    return <WLPredictorModule />;
       case 'delay-predict': return <DelayPredictorModule />;
       case 'cancellation':  return <CancellationModule />;
-      default:              return <Dashboard setActiveTab={setActiveTab} user={user} />;
+      default:              return <Dashboard setActiveTab={handleTabChange} user={user} />;
     }
   };
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: '#070d1f' }}>
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} user={user} onLogout={handleLogout} />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflowX: 'hidden' }}>
-        <Navbar activeTab={activeTab} user={user} />
+      <ToastContainer />
+      {/* Mobile overlay */}
+      <div
+        className={`sidebar-overlay ${sidebarOpen ? 'active' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+      <Sidebar activeTab={activeTab} setActiveTab={handleTabChange} user={user} onLogout={handleLogout} sidebarOpen={sidebarOpen} onCloseSidebar={() => setSidebarOpen(false)} />
+      <div className="app-main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflowX: 'hidden' }}>
+        <Navbar activeTab={activeTab} user={user} onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
         <main style={{ flex: 1, overflowY: 'auto' }}>
           {renderPage()}
         </main>

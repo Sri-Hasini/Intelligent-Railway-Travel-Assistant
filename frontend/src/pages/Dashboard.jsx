@@ -37,7 +37,7 @@ export default function Dashboard({ setActiveTab, user }) {
   return (
     <div style={{ minHeight: '100vh', background: '#070d1f' }}>
       {/* Hero Banner */}
-      <div style={{
+      <div className="dash-hero" style={{
         position: 'relative', height: 320, overflow: 'hidden',
       }}>
         <img
@@ -51,27 +51,27 @@ export default function Dashboard({ setActiveTab, user }) {
           background: 'linear-gradient(to bottom, rgba(7,13,31,0.4) 0%, rgba(7,13,31,0.7) 60%, rgba(7,13,31,1) 100%)',
         }} />
         {/* Hero text */}
-        <div style={{ position: 'absolute', bottom: 36, left: 36, right: 36 }}>
+        <div className="dash-hero-text" style={{ position: 'absolute', bottom: 36, left: 36, right: 36 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
             <span style={{ padding: '4px 12px', borderRadius: 20, background: 'rgba(99,102,241,0.25)', border: '1px solid rgba(99,102,241,0.4)', color: '#a5b4fc', fontSize: 12, fontWeight: 600 }}>
               🚄 Intelligent Travel
             </span>
           </div>
-          <h1 style={{ fontSize: 36, fontWeight: 800, color: '#fff', letterSpacing: '-1px', lineHeight: 1.1, marginBottom: 10 }}>
+          <h1 className="dash-hero-title" style={{ fontSize: 36, fontWeight: 800, color: '#fff', letterSpacing: '-1px', lineHeight: 1.1, marginBottom: 10 }}>
             Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'},{' '}
             <span style={{ background: 'linear-gradient(135deg, #a5b4fc, #fbbf24)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               {user?.name?.split(' ')[0] || 'Traveller'}
             </span>
           </h1>
-          <p style={{ color: '#94a3b8', fontSize: 15 }}>
+          <p className="dash-hero-subtitle" style={{ color: '#94a3b8', fontSize: 15 }}>
             Your AI-powered railway companion — smarter journeys, every day.
           </p>
         </div>
       </div>
 
-      <div style={{ padding: '0 32px 40px' }}>
+      <div className="dash-content-pad" style={{ padding: '0 32px 40px' }}>
         {/* Stats Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 18, marginTop: -40, position: 'relative', zIndex: 10 }}>
+        <div className="dash-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 18, marginTop: -40, position: 'relative', zIndex: 10 }}>
           {STATS.map((s, i) => (
             <div key={s.label} className="animate-fade-up" style={{ animationDelay: `${i * 0.08}s`,
               background: 'rgba(13,22,53,0.85)', border: '1px solid rgba(255,255,255,0.08)',
@@ -113,7 +113,7 @@ export default function Dashboard({ setActiveTab, user }) {
           <h3 style={{ fontSize: 16, fontWeight: 700, color: '#e2e8f0', marginBottom: 16, letterSpacing: '-0.2px' }}>
             Quick Actions
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+          <div className="dash-actions-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
             {QUICK_ACTIONS.map((a, i) => (
               <button key={a.id} onClick={() => setActiveTab(a.id)}
                 className="animate-fade-up"
@@ -135,7 +135,7 @@ export default function Dashboard({ setActiveTab, user }) {
         </div>
 
         {/* Bottom grid: Hero image feature + AI CTA */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 28 }}>
+        <div className="dash-bottom-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 28 }}>
           {/* Indian Railways Feature */}
           <div style={{
             position: 'relative', borderRadius: 18, overflow: 'hidden', minHeight: 200,

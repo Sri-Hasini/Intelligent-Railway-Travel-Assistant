@@ -36,7 +36,7 @@ export default function DelayPredictorModule() {
   const pct = result ? Math.round(result.delay_probability) : 0;
 
   return (
-    <div style={{ padding: 32, maxWidth: 620, margin: '0 auto' }}>
+    <div className="page-container" style={{ padding: 32, maxWidth: 620, margin: '0 auto' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={{ fontSize: 24, fontWeight: 800, color: '#f1f5f9', marginBottom: 8 }}>⏱️ Delay Forecast</h2>
         <p style={{ color: '#64748b', fontSize: 14 }}>Predict the delay risk for your train journey.</p>
@@ -44,7 +44,7 @@ export default function DelayPredictorModule() {
 
       <div className="glass-card" style={{ padding: 28 }}>
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
             <div>
               <label className="field-label">Train Number</label>
               <input className="input-field" name="train_number" placeholder="e.g. 12302" value={form.train_number} onChange={handle} required />
@@ -54,7 +54,7 @@ export default function DelayPredictorModule() {
               <input className="input-field" name="travel_date" type="date" value={form.travel_date} onChange={handle} required />
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 22 }}>
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 22 }}>
             <div>
               <label className="field-label">From Station</label>
               <input className="input-field" name="from_station" placeholder="e.g. NDLS" value={form.from_station} onChange={handle} required />
@@ -73,7 +73,7 @@ export default function DelayPredictorModule() {
 
         {result && (
           <div style={{ marginTop: 28 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
+            <div className="result-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
               <div style={{ padding: '20px', background: `${riskColor}12`, border: `1px solid ${riskColor}30`, borderRadius: 14, textAlign: 'center' }}>
                 <div style={{ fontSize: 32, fontWeight: 800, color: riskColor }}>{pct}%</div>
                 <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>Delay Probability</div>

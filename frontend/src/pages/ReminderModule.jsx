@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { calculateARP } from '../services/api';
+import { showToast } from '../components/ToastNotification';
 
 // Returns the localStorage key scoped to the current user
 function getUserId() {
@@ -15,10 +16,15 @@ function getUserName() {
   } catch { return 'Guest'; }
 }
 function storageKey() { return `railmate_reminders_${getUserId()}`; }
+function notifiedKey() { return `railmate_notified_${getUserId()}`; }
 function loadReminders() {
   try { return JSON.parse(localStorage.getItem(storageKey())) || []; } catch { return []; }
 }
 function saveReminders(list) { localStorage.setItem(storageKey(), JSON.stringify(list)); }
+function loadNotifiedIds() {
+  try { return JSON.parse(localStorage.getItem(notifiedKey())) || []; } catch { return []; }
+}
+function saveNotifiedIds(ids) { localStorage.setItem(notifiedKey(), JSON.stringify(ids)); }
 
 export default function ReminderModule() {
   const [date, setDate] = useState('');
@@ -27,56 +33,139 @@ export default function ReminderModule() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [notified, setNotified] = useState(false);
+  const hasCheckedOnLoad = useRef(false);
 
+  // ── On-load: check all saved reminders for any that are due ──
   useEffect(() => {
-    // Ask for Notification permission on app load
+    if (hasCheckedOnLoad.current) return;
+    hasCheckedOnLoad.current = true;
+
+    const today = new Date().toISOString().split('T')[0];
+    const notifiedIds = loadNotifiedIds();
+    const saved = loadReminders();
+    let newNotifiedIds = [...notifiedIds];
+    let toastCount = 0;
+
+    saved.forEach((r) => {
+      // Skip if already notified for this reminder
+      if (notifiedIds.includes(r.id)) return;
+
+      // Case 1: Booking is already open
+      if (r.booking_open_date <= today) {
+        setTimeout(() => {
+          showToast({
+            title: '🟢 Booking is OPEN!',
+            message: `Booking for your journey on ${formatDateStatic(r.journey_date)} opened on ${formatDateStatic(r.booking_open_date)} at 8:00 AM. Book now on IRCTC!`,
+            type: 'success',
+            duration: 12000,
+          });
+        }, toastCount * 1200);
+        toastCount++;
+        newNotifiedIds.push(r.id);
+      }
+      // Case 2: Reminder date has arrived (1 day before booking opens)
+      else if (r.reminder_date <= today) {
+        setTimeout(() => {
+          showToast({
+            title: '🔔 Booking Opens Tomorrow!',
+            message: `Reminder: Booking for journey on ${formatDateStatic(r.journey_date)} opens TOMORROW (${formatDateStatic(r.booking_open_date)}) at 8:00 AM. Get ready!`,
+            type: 'warning',
+            duration: 12000,
+          });
+        }, toastCount * 1200);
+        toastCount++;
+        newNotifiedIds.push(r.id);
+      }
+      // Case 3: Booking opens within 3 days
+      else if (r.days_until_booking <= 3 && r.days_until_booking > 0) {
+        setTimeout(() => {
+          showToast({
+            title: '🔥 Booking Opens Soon!',
+            message: `Only ${r.days_until_booking} day(s) until booking opens for your journey on ${formatDateStatic(r.journey_date)}!`,
+            type: 'warning',
+            duration: 10000,
+          });
+        }, toastCount * 1200);
+        toastCount++;
+        newNotifiedIds.push(r.id);
+      }
+    });
+
+    if (newNotifiedIds.length > notifiedIds.length) {
+      saveNotifiedIds(newNotifiedIds);
+    }
+
+    // Also try browser notification API
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission();
     }
   }, []);
 
-  // Schedule a time-aware notification for the reminder date (60 days prior)
-  useEffect(() => {
-    if (result && !notified) {
-      // The reminder should fire on the reminder_date at 8:00 AM
-      const target = new Date(result.reminder_date);
-      target.setHours(8, 0, 0, 0);
-      
-      // If the reminder time has already passed today, don't show the popup
-      if (new Date() >= target) {
-        setNotified(true);
-        return;
-      }
+  // Helper to format a date string (static version for use outside JSX)
+  function formatDateStatic(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
 
-      // Interval check to handle system clock changes
-      const interval = setInterval(() => {
-        const now = new Date();
-        if (now >= target) {
-          const msg = `📅 REMINDER: Booking for your journey opens in exactly 60 days (on ${result.booking_open_date} at 8:00 AM). Get ready!`;
-          
+  // ── Background checker: fires every 30s to check if any reminder is now due ──
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const today = new Date().toISOString().split('T')[0];
+      const notifiedIds = loadNotifiedIds();
+      const saved = loadReminders();
+      let newNotifiedIds = [...notifiedIds];
+      let didNotify = false;
+
+      saved.forEach((r) => {
+        if (notifiedIds.includes(r.id)) return;
+
+        if (r.booking_open_date <= today) {
+          showToast({
+            title: '🟢 Booking is OPEN!',
+            message: `Booking for journey on ${formatDateStatic(r.journey_date)} is now open! Book at IRCTC now.`,
+            type: 'success',
+            duration: 15000,
+          });
+          // Also try browser notification
           if ("Notification" in window && Notification.permission === "granted") {
-            new Notification('Booking Reminder!', { body: msg, icon: '/favicon.ico' });
-          } else {
-            // Fallback if desktop notifications are blocked or ignored
-            alert(msg);
+            new Notification('🚄 Booking Open!', { body: `Booking for journey on ${formatDateStatic(r.journey_date)} is now open!`, icon: '/favicon.ico' });
           }
-          
-          setNotified(true);
-          clearInterval(interval);
+          newNotifiedIds.push(r.id);
+          didNotify = true;
+        } else if (r.reminder_date <= today) {
+          showToast({
+            title: '🔔 Booking Opens Tomorrow!',
+            message: `Booking for journey on ${formatDateStatic(r.journey_date)} opens tomorrow at 8:00 AM!`,
+            type: 'warning',
+            duration: 15000,
+          });
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification('🔔 Reminder!', { body: `Booking opens tomorrow for journey on ${formatDateStatic(r.journey_date)}!`, icon: '/favicon.ico' });
+          }
+          newNotifiedIds.push(r.id);
+          didNotify = true;
         }
-      }, 1000); // Check every second to be highly responsive
-      
-      return () => clearInterval(interval);
-    }
-  }, [result, notified]);
+      });
+
+      if (didNotify) {
+        saveNotifiedIds(newNotifiedIds);
+      }
+    }, 30000); // Check every 30 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   const testNotification = () => {
-    const msg = "This is a test reminder! Your notifications are working.";
+    showToast({
+      title: '🔔 Test Reminder',
+      message: 'Your notifications are working perfectly! You\'ll get popups like this when booking windows open.',
+      type: 'info',
+      duration: 6000,
+    });
+    // Also test browser notification
     if ("Notification" in window && Notification.permission === "granted") {
-      new Notification('Test Reminder', { body: msg, icon: '/favicon.ico' });
-    } else {
-      alert(msg + " (Desktop notifications are blocked, showing browser alert instead)");
+      new Notification('Test Reminder', { body: 'Your browser notifications are also working!', icon: '/favicon.ico' });
     }
   };
 
@@ -107,9 +196,46 @@ export default function ReminderModule() {
         const updated = [entry, ...reminders.filter(r => r.journey_date !== data.journey_date)];
         saveReminders(updated);
         setReminders(updated);
+
+        // ── Show immediate popup based on status ──
+        if (data.status === 'OPEN_NOW') {
+          showToast({
+            title: '🟢 Booking is Already OPEN!',
+            message: `Booking for ${formatDateStatic(data.journey_date)} opened on ${formatDateStatic(data.booking_open_date)} at 8:00 AM. Go book now!`,
+            type: 'success',
+            duration: 10000,
+          });
+        } else if (data.days_until_booking <= 1) {
+          showToast({
+            title: '🔥 Booking Opens Tomorrow!',
+            message: `Booking for ${formatDateStatic(data.journey_date)} opens TOMORROW at 8:00 AM. Set your alarm!`,
+            type: 'warning',
+            duration: 10000,
+          });
+        } else if (data.days_until_booking <= 3) {
+          showToast({
+            title: '⚡ Booking Opens Very Soon!',
+            message: `Only ${data.days_until_booking} days until booking opens for ${formatDateStatic(data.journey_date)}. Reminder saved!`,
+            type: 'warning',
+            duration: 8000,
+          });
+        } else {
+          showToast({
+            title: '✅ Reminder Saved!',
+            message: `We'll notify you when booking opens for ${formatDateStatic(data.journey_date)}. Booking opens on ${formatDateStatic(data.booking_open_date)}.`,
+            type: 'info',
+            duration: 6000,
+          });
+        }
       }
     } catch (err) {
       setError('Failed to calculate. Please try again.');
+      showToast({
+        title: '❌ Calculation Failed',
+        message: 'Could not connect to the server. Please ensure the backend is running.',
+        type: 'error',
+        duration: 6000,
+      });
     }
     setLoading(false);
   };
@@ -135,7 +261,7 @@ export default function ReminderModule() {
   const valueStyle = { fontSize: 16, fontWeight: 700, color: '#e2e8f0' };
 
   return (
-    <div style={{ padding: 32, maxWidth: 680, margin: '0 auto' }}>
+    <div className="page-container" style={{ padding: 32, maxWidth: 680, margin: '0 auto' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={{ fontSize: 24, fontWeight: 800, color: '#f1f5f9', marginBottom: 8 }}>🔔 Reservation Reminder</h2>
         <p style={{ color: '#64748b', fontSize: 14 }}>Enter your journey date — we'll calculate when IRCTC booking opens &amp; save a reminder for you.</p>
@@ -152,7 +278,7 @@ export default function ReminderModule() {
             <label className="field-label">Journey Date</label>
             <input className="input-field" type="date" value={date} min={minStr} onChange={e => setDate(e.target.value)} required />
           </div>
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div className="reminder-btn-row" style={{ display: 'flex', gap: 12 }}>
             <button className="btn-primary" type="submit" disabled={loading} style={{ flex: 1 }}>
               {loading ? 'Calculating...' : '🔍 Calculate Booking & Reminder Dates'}
             </button>
@@ -169,19 +295,6 @@ export default function ReminderModule() {
             </button>
           </div>
         </form>
-
-        {/* Desktop notification when 60 days before booking */}
-        {result && result.days_until_booking === 60 && (
-          (() => {
-            if ("Notification" in window && Notification.permission === "granted") {
-              new Notification('⚠️ Reminder', {
-                body: `Booking opens in 60 days (${result.booking_open_date})!`,
-                icon: '/favicon.ico'
-              });
-            }
-            return null;
-          })()
-        )}
 
         {error && <div style={{ marginTop: 20, color: '#f87171', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 10, padding: '12px 16px', fontSize: 13 }}>⚠️ {error}</div>}
 
@@ -201,7 +314,7 @@ export default function ReminderModule() {
             </div>
 
             {/* Date Calculation Breakdown */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
+            <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
               <div style={cardStyle}>
                 <div style={labelStyle}>🚆 Journey Date</div>
                 <div style={valueStyle}>{formatDate(result.journey_date)}</div>
@@ -214,7 +327,7 @@ export default function ReminderModule() {
             </div>
 
             {/* Days Countdown Row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
+            <div className="reminder-countdown-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
               <div style={{
                 ...cardStyle,
                 background: 'rgba(245,158,11,0.08)',
@@ -284,7 +397,7 @@ export default function ReminderModule() {
             </div>
 
             {/* Tatkal Info */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+            <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <div style={{ ...cardStyle, background: 'rgba(251,146,60,0.06)', border: '1px solid rgba(251,146,60,0.15)' }}>
                 <div style={labelStyle}>⚡ Tatkal AC Opens</div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: '#fdba74' }}>{result.tatkal_ac_opening}</div>
@@ -349,7 +462,7 @@ export default function ReminderModule() {
                   </div>
 
                   {/* Dates grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 14 }}>
+                  <div className="reminder-dates-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 14 }}>
                     <div>
                       <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600 }}>🚆 Journey Date</div>
                       <div style={{ fontSize: 15, fontWeight: 700, color: '#f1f5f9' }}>{fmt(r.journey_date)}</div>

@@ -9,9 +9,9 @@ const NAV_ITEMS = [
   { id: 'cancellation', label: 'Refund Calc',     icon: '💰' },
 ];
 
-export default function Sidebar({ activeTab, setActiveTab, user, onLogout }) {
+export default function Sidebar({ activeTab, setActiveTab, user, onLogout, sidebarOpen, onCloseSidebar }) {
   return (
-    <aside style={{
+    <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`} style={{
       width: 240, minHeight: '100vh', flexShrink: 0,
       background: 'rgba(7,13,31,0.95)',
       borderRight: '1px solid rgba(255,255,255,0.06)',
@@ -27,10 +27,19 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 20, boxShadow: '0 0 20px rgba(79,70,229,0.4)',
           }}>🚄</div>
-          <div>
+          <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 800, fontSize: 16, letterSpacing: '-0.3px', color: '#f1f5f9' }}>RailMate</div>
             <div style={{ fontSize: 11, color: '#4f46e5', fontWeight: 600, letterSpacing: '1px', textTransform: 'uppercase' }}>AI Assistant</div>
           </div>
+          {/* Close button (visible only on mobile via CSS) */}
+          <button
+            className="hamburger-btn"
+            onClick={onCloseSidebar}
+            aria-label="Close sidebar"
+            style={{ marginLeft: 'auto' }}
+          >
+            <span style={{ fontSize: 20, color: '#94a3b8', lineHeight: 1 }}>✕</span>
+          </button>
         </div>
       </div>
 

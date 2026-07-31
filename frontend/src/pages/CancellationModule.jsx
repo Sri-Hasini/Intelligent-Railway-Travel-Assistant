@@ -119,14 +119,14 @@ export default function CancellationModule() {
   ];
 
   return (
-    <div style={{ padding: 32, maxWidth: 620, margin: '0 auto' }}>
+    <div className="page-container" style={{ padding: 32, maxWidth: 620, margin: '0 auto' }}>
       <div style={{ marginBottom: 32 }}>
         <h2 style={{ fontSize: 24, fontWeight: 800, color: '#f1f5f9', marginBottom: 8 }}>💰 Refund Calculator</h2>
         <p style={{ color: '#64748b', fontSize: 14 }}>Calculate your IRCTC cancellation refund instantly.</p>
       </div>
 
       {/* Policy Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 28 }}>
+      <div className="policy-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 28 }}>
         {POLICY.map(p => (
           <div key={p.label} style={{ textAlign: 'center', padding: '14px 8px', background: `${p.color}10`, border: `1px solid ${p.color}25`, borderRadius: 12 }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: p.color }}>{p.refund}</div>
@@ -137,7 +137,7 @@ export default function CancellationModule() {
 
       <div className="glass-card" style={{ padding: 28 }}>
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
             <div>
               <label className="field-label">Ticket Type</label>
               <select className="input-field" name="ticket_type" value={form.ticket_type} onChange={handle} style={{ cursor: 'pointer' }}>
@@ -155,7 +155,7 @@ export default function CancellationModule() {
               </select>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 22 }}>
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 22 }}>
             <div>
               <label className="field-label">Ticket Fare (₹)</label>
               <input className="input-field" name="fare" type="number" placeholder="e.g. 1500" min="0" value={form.fare} onChange={handle} required />
@@ -174,7 +174,7 @@ export default function CancellationModule() {
 
         {result && (
           <div style={{ marginTop: 28 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="result-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
               <div style={{ padding: '22px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, textAlign: 'center' }}>
                 <div style={{ fontSize: 13, color: '#64748b', marginBottom: 8 }}>Original Fare</div>
                 <div style={{ fontSize: 26, fontWeight: 800, color: '#f1f5f9' }}>₹{result.total_fare?.toLocaleString('en-IN')}</div>
