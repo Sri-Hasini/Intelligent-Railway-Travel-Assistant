@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from typing import Optional
 from database import get_db
-from ml_engine import predict_waiting_list, predict_delay_and_risk
+from ml_engine import predict_waiting_list, predict_delay_with_recent_history
 from datetime import datetime
 
 router = APIRouter(prefix="/api/predict", tags=["ML Predictions"])
@@ -53,26 +53,23 @@ def predict_wl_endpoint(payload: WLPredictRequest, db = Depends(get_db)):
     return res
 
 @router.post("/delay")
-def predict_delay_endpoint(payload: DelayPredictRequest, db = Depends(get_db)):
-    res = predict_delay_and_risk(
-        leg1_train=payload.leg1_train,
-        leg2_train=payload.leg2_train,
+async def predict_delay_endpoint(payload: DelayPredictRequest, db = Depends(get_db)):
+    res = await predict_delay_with_recent_history(
+        train_number=payload.leg1_train, # UI passes train_number as leg1_train
         source=payload.source,
-        transfer_station=payload.transfer_station,
         destination=payload.destination,
         journey_date_str=payload.journey_date,
-        layover_minutes=payload.layover_minutes
     )
     
     if "error" not in res:
         record = {
             "leg1_train": str(payload.leg1_train),
-            "leg2_train": str(payload.leg2_train),
-            "transfer_station": payload.transfer_station,
-            "layover_minutes": payload.layover_minutes,
-            "expected_delay_minutes": res['expected_delay_minutes'],
+            "leg2_train": str(payload.leg1_train),
+            "transfer_station": payload.destination,
+            "layover_minutes": 0,
+            "expected_delay_minutes": res['history_stats']['average_delay_minutes'],
             "risk_level": res['risk_level'],
-            "miss_probability": res['miss_probability'],
+            "miss_probability": res['history_stats']['delay_percentage'],
             "recommendation": res['recommendation'],
             "created_at": datetime.utcnow()
         }

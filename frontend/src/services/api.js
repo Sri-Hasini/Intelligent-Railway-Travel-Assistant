@@ -122,4 +122,28 @@ export const checkBackend = () => {
   return api.get('/health');
 };
 
+// -------------------- Train Search (Live) --------------------
+
+export const searchTrains = (from, to, date, options = {}) => {
+  return api.get('/trains/search', { params: { from, to, date, ...options } });
+};
+
+export const trackTrain = (trainNumber, date) => {
+  return api.get(`/trains/${trainNumber}/track`, { params: { date } });
+};
+
+export const checkAvailability = (trainNumber, from, to, date, classType, quota) => {
+  return api.get(`/trains/${trainNumber}/availability`, {
+    params: { from, to, date, class: classType, quota }
+  });
+};
+
+export const checkPNR = (pnr) => {
+  return api.get(`/trains/pnr/${pnr}`);
+};
+
+export const getStationBoard = (stationCode, hours) => {
+  return api.get(`/stations/${stationCode}/live`, { params: { hours } });
+};
+
 export default api;

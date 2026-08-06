@@ -9,6 +9,9 @@ from routes import reminders
 from routes import predictions
 from routes import cancellation
 from routes import ai_chat
+from routes.trains import router as trains_router
+from routes.trains import station_router
+import railkit_client
 
 
 app = FastAPI(
@@ -60,6 +63,8 @@ app.include_router(reminders.router)
 app.include_router(predictions.router)
 app.include_router(cancellation.router)
 app.include_router(ai_chat.router)
+app.include_router(trains_router)
+app.include_router(station_router)
 
 
 # -------------------------------------------------------------------
@@ -82,6 +87,16 @@ def startup_event():
         # deployment. Database-dependent endpoints will still return
         # appropriate errors if MongoDB is unavailable.
         print(f"[WARN] Database initialization failed: {exc}")
+
+    # The RailKit HTTP client is lazily initialized on first use.
+    print("[INFO] RailKit bridge client ready (lazy init).")
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Clean up the RailKit async HTTP client on shutdown."""
+    await railkit_client.close_client()
+    print("[INFO] RailKit client closed.")
 
 
 # -------------------------------------------------------------------

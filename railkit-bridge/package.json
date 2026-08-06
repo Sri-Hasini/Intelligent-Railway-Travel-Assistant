@@ -1,0 +1,16 @@
+{
+  "name": "railkit-bridge",
+  "version": "1.0.0",
+  "description": "Lightweight Express bridge exposing RailKit SDK methods as REST endpoints for the Python FastAPI backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "railkit": "^4.1.0",
+    "express": "^4.21.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.0"
+  }
+}
